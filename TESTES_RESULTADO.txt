@@ -1,0 +1,32 @@
+✔ backup SQLite criptografado restaura com integridade, rejeita senha errada, corrupção e sobrescrita (830.479355ms)
+✔ 30 parcelas preservam o total em centavos (1.573708ms)
+✔ vencimentos ajustam corretamente datas em anos bissextos (0.139631ms)
+✔ split conserva todo valor, inclusive arredondamento (4.982869ms)
+✔ pagamento repetido não gera novo pagamento (0.503741ms)
+✔ identifica vencimento não pago e prazo futuro (0.172521ms)
+✔ rejeita valor e quantidade inválidos (0.277929ms)
+✔ adaptador ativo usa exclusivamente endpoint Sandbox, boleto e split 97% (1.98582ms)
+✔ adaptador ativo busca QR Code Pix e linha digitável (0.415097ms)
+✔ adaptador ativo utiliza Pix externo e referência do repasse (0.278521ms)
+✔ Produção usa exclusivamente host real, permite conta única e split explícito (0.505203ms)
+✔ login, autenticação, cadastro persistente, 30 parcelas, aceites, emissão, entrega, pagamento idempotente e repasse demo (388.288573ms)
+✔ SQLite persiste dados e senhas nunca ficam em texto puro (180.453852ms)
+✔ CSRF, validade, restrições de acesso e entrega sem emissão (143.938544ms)
+✔ Sandbox integrado: emissão única, Pix/barcode, webhook autenticado, split e transferência confirmada (API simulada) (182.329115ms)
+✔ Emissão ambígua não é repetida automaticamente (134.811575ms)
+✔ 30 boletos cobrados em lotes de 5 sem duplicação e soma preservada (146.181584ms)
+✔ Webhook recebido fica persistido até processamento e reenvio não duplica fila (35.224838ms)
+✔ Produção conta única: exige dupla aceitação, confirmação explícita, concilia R$10 e não simula split nem transferência (216.084093ms)
+✔ Produção bloqueia conta não aprovada ou de titular divergente (412.411301ms)
+✔ Produção split: carteira aprovada de outro titular, liquidação via webhook e 97/3 do líquido, repasse manual bloqueado por padrão (209.554103ms)
+✔ Produção falha fechada sem autorização de movimento real (0.529429ms)
+✔ proteção de Host e dados pessoais: solicitações isoladas e exportação sem credenciais (236.309955ms)
+✔ repasse automático real só após autorização, split efetivo e destino na allowlist (mock) (202.386393ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2681.648285

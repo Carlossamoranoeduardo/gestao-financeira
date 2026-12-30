@@ -1,0 +1,20 @@
+plugins { id 'com.android.application' }
+def rawPortal = providers.gradleProperty('portalUrl').orElse(providers.environmentVariable('PORTAL_URL')).orElse('').get()
+def parsedPortal = new URI(rawPortal)
+if (parsedPortal.scheme != 'https' || !parsedPortal.host || parsedPortal.userInfo || parsedPortal.query || parsedPortal.fragment || !(parsedPortal.path in ['', '/'])) {
+    throw new GradleException('Informe -PportalUrl=https://dominio-do-cliente (HTTPS, apenas origem).')
+}
+android {
+    namespace 'br.com.gestaofinanceira'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'br.com.gestaofinanceira'
+        minSdk 26
+        targetSdk 35
+        versionCode 4
+        versionName '4.0.0-rc'
+        buildConfigField 'String', 'PORTAL_URL', '"' + parsedPortal.toASCIIString() + '"'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}

@@ -1,0 +1,9 @@
+export const money = cents => new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'}).format(cents/100);
+export const date = iso => iso ? new Date(iso+'T12:00:00').toLocaleDateString('pt-BR') : '—';
+export const today = () => {const n=new Date();return [n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(n.getDate()).padStart(2,'0')].join('-')};
+export function addMonths(iso,offset) {const [y,m,d]=iso.split('-').map(Number); const n=new Date(y,m-1+offset,1);const last=new Date(n.getFullYear(),n.getMonth()+1,0).getDate(); return [n.getFullYear(),String(n.getMonth()+1).padStart(2,'0'),String(Math.min(d,last)).padStart(2,'0')].join('-')}
+export function createInstallments(id,total,count,firstDue){if(!Number.isSafeInteger(total)||!Number.isInteger(count)||count<1||count>60||total<count||!/^\d{4}-\d{2}-\d{2}$/.test(firstDue))throw new Error('Valor, parcelas ou vencimento inválido.'); const base=Math.floor(total/count),rest=total%count;return Array.from({length:count},(_,i)=>({id:id+'-'+String(i+1).padStart(2,'0'),contractId:id,number:i+1,cents:base+(i<rest?1:0),due:addMonths(firstDue,i),paidAt:null,method:null,delivery:null}))}
+export function split(cents){const management=Math.round(cents*3/100);return {management,seller:cents-management}}
+export function status(p,now=today()){return p.paidAt?'paid':p.due<now?'late':'pending'}
+export function totals(payments){return payments.reduce((a,p)=>{a.total+=p.cents;if(p.paidAt){a.received+=p.cents;const s=split(p.cents);a.management+=s.management;a.seller+=s.seller;a.paidCount++}else {a.pending+=p.cents;if(status(p)==='late'){a.late+=p.cents;a.lateCount++}}return a},{total:0,received:0,seller:0,management:0,pending:0,late:0,paidCount:0,lateCount:0})}
+export function simulatePayment(p,method){if(p.paidAt)return false;if(!['Pix','Boleto'].includes(method))throw new Error('Forma de pagamento inválida');p.paidAt=today();p.method=method;return true}

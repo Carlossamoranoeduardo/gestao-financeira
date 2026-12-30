@@ -1,0 +1,42 @@
+services:
+  financeiro:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    tmpfs: ["/tmp"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/api/health',{headers:{Host:new URL(process.env.APP_PUBLIC_ORIGIN).host}}).then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    env_file: .env
+    environment:
+      APP_BIND: 0.0.0.0
+      PORT: 8080
+      DB_PATH: ${DB_PATH:-/app/data/sandbox.sqlite}
+    volumes:
+      - financeiro_data:/app/data
+    expose:
+      - "8080"
+  proxy:
+    image: caddy:2
+    depends_on:
+      financeiro:
+        condition: service_healthy
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Configure DOMAIN no .env}
+      ACME_EMAIL: ${ACME_EMAIL:?Configure ACME_EMAIL no .env}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+volumes:
+  financeiro_data:
+  caddy_data:
+  caddy_config:
