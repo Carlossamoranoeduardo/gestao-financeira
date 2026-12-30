@@ -1,0 +1,28 @@
+name: Compilar IPA iPhone
+on:
+  workflow_dispatch:
+    inputs:
+      portal_url:
+        description: "URL HTTPS definitiva da plataforma (somente origem)"
+        required: true
+        type: string
+permissions:
+  contents: read
+env:
+  PORTAL_URL: ${{ inputs.portal_url }}
+jobs:
+  ios:
+    runs-on: macos-15-intel
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - working-directory: native/ios
+        run: xcodegen generate
+      - working-directory: native/ios
+        run: xcodebuild -project GestaoFinanceira.xcodeproj -scheme GestaoFinanceira -configuration Release -sdk iphoneos -destination generic/platform=iOS -derivedDataPath build CODE_SIGNING_ALLOWED=NO "PORTAL_URL=$PORTAL_URL" build
+      - working-directory: native/ios
+        run: mkdir -p Payload && cp -R build/Build/Products/Release-iphoneos/GestaoFinanceira.app Payload/ && ditto -c -k --keepParent Payload GestaoFinanceira.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: GestaoFinanceira-IPA-sem-assinatura
+          path: native/ios/GestaoFinanceira.ipa
